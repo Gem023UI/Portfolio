@@ -8,6 +8,7 @@
 }
 
 .cp-stage {
+  z-index: 1; /* above the dimmed background title */
   position: absolute;
   inset: 14vh 6vw 6vh 10vw; /* mirror of .fw-stage */
   display: grid;
@@ -44,6 +45,17 @@
 }
 .fw.cp .fw-desc p {
   margin: 0;
+}
+
+/* identical pose to Featured's settled title (centred, 12%), shown from the hand-off on */
+.fw.cp .cp-bgtitle {
+  z-index: 0;
+  opacity: 0.12;
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+}
+.fw.cp .cp-bgtitle.is-live {
+  visibility: visible;
 }
 
 /* same footprint as .fw-laptop, but visible only after the hand-off */

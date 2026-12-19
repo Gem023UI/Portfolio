@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import CertificateCard from './CertificateCard';
-import { useFitTitle } from './UseFitTitle';
+import CertificateCard from '../CertificateCard';
+import { useFitTitle } from '../UseFitTitle';
 import './CertificationsSection.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,12 +15,6 @@ const CERTIFICATES = [
   { title: 'Certification Title', date: 'Date' },
 ];
 
-// One pinned viewport (timeline is normalised to 0..1). The app-level sky (App.tsx) is the
-// background; there are no cloud transitions.
-//   0 -> 0.25      CERTIFICATIONS settles from 90vw to 80vw at the centre (cards still hidden)
-//   0.25 -> 0.85   cards fade in at the right edge, then pan right -> left; the last card stops
-//                  flush inside the viewport
-//   0.85 -> 1      REST: header + cards sit still, then the pin releases and the section scrolls away
 const TITLE_SETTLED_VW = 80;
 const TITLE_INTRO_VW = 90;
 const TITLE_SETTLED_OPACITY = 0.22;
@@ -58,6 +52,7 @@ export default function CertificationsSection() {
           end: '+=' + SCROLL_VH + '%',
           scrub: 0.6,
           invalidateOnRefresh: true,
+          refreshPriority: -4, // measure after Featured (-1), Cloud (-2, -3) have added their pins
         },
       });
 

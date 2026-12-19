@@ -13,8 +13,9 @@ interface Options {
 }
 
 /**
- * Smooths wheel scrolling only while the viewport is inside [startSel top, endSel bottom]
- * (i.e. Featured Works -> Cloud Projects). Outside that range the page scrolls natively.
+ * Smooths wheel scrolling only while the viewport is inside [startSel top, endSel bottom].
+ * Pass the same selector twice (e.g. '.home', '.home') to cover a whole page; outside the
+ * range the page scrolls natively.
  * Input goes through a token bucket (`burst` px, refilled at `maxSpeed` px/s) and each
  * wheel event is clamped to `maxStep`, so a hard flick travels no further per second than
  * a steady scroll; the motion is then eased every frame.
@@ -30,6 +31,7 @@ export function useSectionScroll(
 
     let busy = false;
     let current = 0;
+    let lastSet = 0;
     let target = 0;
     let tokens = burst;
     let lastT = performance.now();
@@ -57,13 +59,20 @@ export function useSectionScroll(
       const diff = target - current;
       if (Math.abs(diff) < 0.5) {
         current = target;
+        lastSet = current;
         window.scrollTo(0, current);
         stop();
         return;
       }
       current += diff * (1 - Math.pow(1 - ease, dt / 16.667));
+      lastSet = current;
       window.scrollTo(0, current);
     }
+
+    // Anything else moving the page (nav anchor click, keyboard, scrollbar drag) wins.
+    const onScroll = () => {
+      if (busy && Math.abs(window.scrollY - lastSet) > 4) stop();
+    };
 
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // pinch-zoom / sideways
@@ -99,8 +108,10 @@ export function useSectionScroll(
     };
 
     window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('scroll', onScroll);
       stop();
     };
   }, [startSel, endSel, maxStep, burst, maxSpeed, ease]);

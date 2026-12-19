@@ -6,7 +6,6 @@ import laptopSrc from '../../assets/laptopsvg.svg';
 import laptopFrontSrc from '../../assets/laptopfront.svg';
 import { FEATURED_TITLE, featuredProjects } from '../data/featuredWorks';
 import { laptopShared, layoutBox, renderLaptop } from '../data/laptopWarp';
-import { useSectionScroll } from '../data/useSectionScroll';
 import './FeaturedWorks.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,7 +15,6 @@ const hideBroken = (e: SyntheticEvent<HTMLElement>) => {
 };
 
 export default function FeaturedWorks() {
-  useSectionScroll('#featured-works', '#cloud-projects');
   const rootRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -131,8 +129,8 @@ export default function FeaturedWorks() {
         .to(laptop, { autoAlpha: 1, x: 0, ease: 'power2.out', duration: 0.6 })
         .to([works, slot], { autoAlpha: 1, x: 0, ease: 'power2.out', duration: 0.6 }, '<')
         .to({}, { duration: 0.4 }) // short hold
-        // 4) hand-off to CloudProjects: titles + list leave...
-        .to([title, works, slot], { autoAlpha: 0, ease: 'power1.in', duration: 0.5 })
+        // 4) hand-off to CloudProjects: small title + list leave (the big dimmed title stays)...
+        .to([works, slot], { autoAlpha: 0, ease: 'power1.in', duration: 0.5 })
         // ...laptop travels to the Cloud position...
         .to(
           laptop,
@@ -152,8 +150,9 @@ export default function FeaturedWorks() {
           '<',
         )
         .to({}, { duration: 0.3 }) // settle
-        // CloudProjects' identical laptop takes over on the same frame
-        .set(laptop, { autoAlpha: () => (cloud() ? 0 : 1) });
+        // CloudProjects' identical laptop + dimmed title take over on the same frame
+        .set(laptop, { autoAlpha: () => (cloud() ? 0 : 1) })
+        .set(title, { autoAlpha: () => (cloud() ? 0 : 0.12) }, '<');
     }, rootRef);
 
     document.fonts?.ready.then(() => ScrollTrigger.refresh());

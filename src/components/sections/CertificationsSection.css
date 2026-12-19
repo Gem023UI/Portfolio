@@ -32,12 +32,12 @@
   width: max-content;
   height: max-content;
   white-space: nowrap;
-  font-family: 'Anton', serif;
+  font-family: var(--font-display, 'Instrument Serif', 'Playfair Display', Georgia, serif);
+  font-style: italic;
   font-weight: 400;
   font-size: 20vw; /* replaced by the fitted px value once the font is ready */
   line-height: 1;
   letter-spacing: 0.01em;
-  color: var(--on-sky, #ffffff); /* sits on the sky now (was --accent on the cloud background) */
   opacity: 0.95; /* visible on entry; GSAP scrubs it down to ~0.22 */
   user-select: none;
   pointer-events: none;

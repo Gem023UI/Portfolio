@@ -34,7 +34,7 @@ export const SRC_H = 600;
  *                projectively warped so its glass lands on FRONT_QUAD.
  */
 export type LaptopMode = 'crossfade' | 'morph';
-export const LAPTOP_MODE: LaptopMode = 'crossfade';
+export const LAPTOP_MODE: LaptopMode = 'morph';
 
 // crossfade window inside the 0..1 morph progress
 const FADE_FROM = 0.4;

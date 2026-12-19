@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import laptopSrc from '../../assets/laptopsvg.svg';
 import laptopFrontSrc from '../../assets/laptopfront.svg';
-import { featuredProjects } from '../data/featuredWorks';
+import { FEATURED_TITLE, featuredProjects } from '../data/featuredWorks';
 import { laptopShared, renderLaptop } from '../data/laptopWarp';
 import './FeaturedWorks.css'; // reuse the .fw-* hover / laptop / media styles
 import './CloudProjects.css';
@@ -22,6 +22,7 @@ export default function CloudProjects() {
   const pinRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const worksRef = useRef<HTMLDivElement>(null);
+  const bgTitleRef = useRef<HTMLHeadingElement>(null);
   const laptopRef = useRef<HTMLDivElement>(null);
   const laptopBoxRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -68,7 +69,8 @@ export default function CloudProjects() {
     const title = titleRef.current;
     const works = worksRef.current;
     const laptop = laptopRef.current;
-    if (!root || !pin || !title || !works || !laptop) return;
+    const bgTitle = bgTitleRef.current;
+    if (!root || !pin || !title || !works || !laptop || !bgTitle) return;
 
     const ctx = gsap.context(() => {
       gsap.set([title, works], { autoAlpha: 0, x: -80 });
@@ -78,7 +80,7 @@ export default function CloudProjects() {
       ScrollTrigger.create({
         trigger: root,
         start: 'top top+=2',
-        toggleClass: { targets: laptop, className: 'is-live' },
+        toggleClass: { targets: [laptop, bgTitle], className: 'is-live' },
         refreshPriority: -3, // measure after both pins (Featured -1, Cloud -2) exist
         onEnter: () => {
           setScreenIndex(laptopShared.index);
@@ -115,6 +117,11 @@ export default function CloudProjects() {
   return (
     <section className="fw cp" ref={rootRef} id="cloud-projects">
       <div className="fw-pin cp-pin" ref={pinRef}>
+        {/* same dimmed title Featured Works settles on; stays until this pin ends */}
+        <h2 className="fw-title cp-bgtitle" ref={bgTitleRef} aria-hidden="true">
+          {FEATURED_TITLE}
+        </h2>
+
         <div className="cp-stage">
           <div className="cp-side">
             <h2 className="cp-title" ref={titleRef}>
